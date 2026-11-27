@@ -1,0 +1,112 @@
+% =============================================================================
+% Sección del informe IEEE: El modelo del problema (Descripción formal)
+% Para usar con la plantilla IEEEtran. Requiere \usepackage{amsmath,amssymb}
+% =============================================================================
+\section{El modelo del problema: descripción formal}
+
+\subsection{Descripción del problema}
+El Valle del Cauca se representa como un cuadrado de $N\times N$ km cuya esquina
+inferior izquierda es el origen $(0,0)$. Las $M$ ciudades están ubicadas en
+intersecciones de coordenadas enteras. Se debe escoger una intersección
+$(x_c, y_c)$ para el concierto que \emph{no coincida con ninguna ciudad} y que
+sea lo más \emph{equitativa} posible para todas, midiendo la distancia con la
+métrica Manhattan $d(p,q)=|p_x-q_x|+|p_y-q_y|$.
+
+\subsection{Interpretación de ``no favorecer''}
+El enunciado deja abierta la definición de favorecer a una ciudad. En este
+trabajo una ubicación favorece a una ciudad cuando esta queda mucho más cerca
+del concierto que otra. Por eso la equidad se mide con la \emph{brecha}
+$d_{\max}-d_{\min}$ entre la ciudad más lejana y la más cercana: una brecha
+de cero significa que todas recorren la misma distancia.
+
+La brecha sola no basta. Cuando todas las ciudades están a un mismo lado del
+concierto, alejarse de todas a la vez no cambia la brecha. Por ejemplo, con
+ciudades en $(0,0)$, $(4,0)$ y $(10,0)$, todos los puntos $(5,y)$ tienen la
+misma brecha para cualquier $y$. Para recoger la condición de que ``cada
+ciudad quiere el concierto lo más cerca posible'', se usa un segundo
+criterio: entre las posiciones igual de equitativas se prefiere la de menor
+$d_{\max}$, es decir, la que menos hace viajar a la ciudad más lejana.
+
+Se compararon otras definiciones por búsqueda exhaustiva en 3\,000 instancias
+aleatorias pequeñas. Invertir el orden de los criterios (primero $d_{\max}$,
+luego la brecha) da el mismo resultado en el 98{,}3\,\% de los casos. Minimizar
+la suma de distancias, en cambio, coloca el concierto junto a los grupos de
+ciudades cercanas entre sí y perjudica a las aisladas, así que se descartó.
+
+\subsection{Parámetros}
+\begin{itemize}
+  \item $N\in\mathbb{Z}_{\ge 0}$: lado del cuadrado.
+  \item $M\in\mathbb{Z}_{\ge 1}$: número de ciudades; $C=\{1,\dots,M\}$.
+  \item $(X_i, Y_i)\in\{0,\dots,N\}^2$: coordenadas de la ciudad $i\in C$.
+  \item $B = 2N$: cota de cualquier diferencia de coordenadas (constante \emph{big-M}).
+\end{itemize}
+
+\subsection{Variables de decisión}
+\begin{itemize}
+  \item $x_c, y_c \in \{0,\dots,N\}$: posición del concierto (enteras).
+  \item $dx_i, dy_i \in \{0,\dots,N\}$: diferencias absolutas en cada eje, $i\in C$.
+  \item $bx_i, by_i \in \{0,1\}$: selectores binarios del signo de cada diferencia.
+  \item $d_i\in\{0,\dots,2N\}$: distancia Manhattan entre la ciudad $i$ y el concierto.
+  \item $d_{\max}, d_{\min}\in\{0,\dots,2N\}$: mayor y menor distancia.
+\end{itemize}
+
+\subsection{Función objetivo}
+\begin{equation}
+  \min \; (2N+1)\,(d_{\max}-d_{\min}) + d_{\max}
+  \label{eq:obj}
+\end{equation}
+Como $0\le d_{\max}\le 2N < 2N+1$, una unidad de brecha pesa más que cualquier
+mejora posible de $d_{\max}$. Así, \eqref{eq:obj} equivale al orden
+lexicográfico: primero la menor brecha y, entre los empates, la menor
+$d_{\max}$.
+
+\subsection{Restricciones}
+\paragraph{Valor absoluto linealizado} Para todo $i\in C$:
+\begin{align}
+  dx_i &\ge x_c - X_i, \qquad dx_i \ge X_i - x_c, \label{eq:abs1}\\
+  dx_i &\le (x_c - X_i) + B\,(1-bx_i), \label{eq:abs2}\\
+  dx_i &\le (X_i - x_c) + B\,bx_i, \label{eq:abs3}
+\end{align}
+y las restricciones análogas para $dy_i$ con $y_c$, $Y_i$ y $by_i$.
+Las cotas \eqref{eq:abs1} garantizan $dx_i\ge|x_c-X_i|$. Las cotas
+\eqref{eq:abs2}--\eqref{eq:abs3} obligan a que $dx_i$ sea igual a una de las
+dos diferencias, según el valor de $bx_i$; junto con \eqref{eq:abs1} esto da
+$dx_i = |x_c - X_i|$ exactamente. La igualdad exacta es indispensable: si solo
+se impusieran las cotas inferiores, el solver podría inflar la distancia de la
+ciudad más cercana para reducir la brecha artificialmente.
+
+\paragraph{Distancia Manhattan}
+\begin{equation}
+  d_i = dx_i + dy_i \qquad \forall i\in C.
+\end{equation}
+
+\paragraph{No superposición}
+\begin{equation}
+  d_i \ge 1 \qquad \forall i\in C.
+\end{equation}
+Como todas las coordenadas son enteras, $d_i = 0$ si y solo si el concierto
+coincide con la ciudad $i$. Esta única desigualdad lineal reemplaza la
+condición lógica $(x_c\neq X_i)\lor(y_c\neq Y_i)$.
+
+\paragraph{Distancia máxima y mínima}
+\begin{equation}
+  d_{\max}\ge d_i, \qquad d_{\min}\le d_i \qquad \forall i\in C.
+\end{equation}
+No hace falta forzar la igualdad: el objetivo empuja $d_{\max}$ hacia abajo
+(coeficiente $2N+2>0$) y $d_{\min}$ hacia arriba (coeficiente $-(2N+1)$), así
+que en el óptimo toman exactamente el máximo y el mínimo de las $d_i$.
+
+\subsection{Propiedades del modelo}
+\begin{itemize}
+  \item \textbf{Tipo:} es un problema de programación lineal entera (IP) con
+  $5M+4$ variables, $2M$ de ellas binarias, y $12M$ restricciones lineales.
+  \item \textbf{Factibilidad:} el modelo es factible siempre que exista al menos
+  una intersección libre, es decir, $M < (N+1)^2$.
+  \item \textbf{Óptimos múltiples:} varias posiciones pueden empatar en
+  \eqref{eq:obj}. Con dos ciudades en $(0,0)$ y $(10,10)$, todos los puntos con
+  $x+y=10$ tienen brecha 0 y $d_{\max}=10$; el solver devuelve uno de ellos y
+  todos son igual de justos.
+  \item \textbf{Validación:} el modelo se comparó con una búsqueda exhaustiva
+  sobre todas las intersecciones en 210 instancias aleatorias ($N\le 15$,
+  $M\le 8$), con los solvers Gecode y COIN-BC, y coincidió en todas.
+\end{itemize}
