@@ -68,6 +68,16 @@ Después se abre `concierto.mzn` en el IDE de MiniZinc y se ejecuta. Para instan
 
 **Resultado esperado para el ejemplo:** concierto en **(5, 1)**, brecha 2, dmax 7.
 
+## Interfaz gráfica
+
+La aplicación de escritorio usa `tkinter`, incluido en la instalación estándar de Python. Desde la raíz del proyecto:
+
+```bash
+python gui/app.py
+```
+
+Pega la entrada con el formato anterior, selecciona **Generar código** y usa **Copiar resultado** para llevar el modelo completo al IDE de MiniZinc.
+
 ## Tecnologías
 
 - **MiniZinc 2.9** para el modelo.
@@ -79,5 +89,5 @@ Después se abre `concierto.mzn` en el IDE de MiniZinc y se ejecuta. Para instan
 | Nombre | Rol |
 |---|---|
 | Diego Andrés Bolaños Isiquita | Desarrollador 1: modelo de optimización (MiniZinc y formulación) |
-| _(nombre)_ | Desarrollador 2: interfaz gráfica y generador |
+| Sergio Gallego Medina | Desarrollador 2: interfaz gráfica y generador |
 | _(nombre)_ | Desarrollador 3: pruebas, análisis experimental y documentación |
